@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papa Foxy projects</title>
+<meta name="description" content="Papa Foxy's projects, with demos that open straight away and notes you can read.">
+<meta name="theme-color" content="#ffc61a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffc61a'/><path d='M11 8l13 8-13 8z' fill='%2314213d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,600..800&family=Instrument+Sans:wght@400..600&display=swap">
+<style>
+  :root {
+    --marigold: #ffc61a;
+    --navy: #14213d;
+    --navy-soft: #3a4460;
+    --stage: #dfe5ee;
+    --white: #fff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif;
+    color: var(--navy);
+    background: var(--marigold);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+  .panel { display: flex; flex-direction: column; min-height: 100dvh; padding: 24px 16px; }
+  .intro { padding: 0 16px; }
+  h1 { margin: 0; font: 600 20px/1.3 "Instrument Sans", system-ui, sans-serif; }
+  .intro p { margin: 4px 0 0; max-width: 34ch; }
+
+  .panel h2 { margin: 32px 0 8px; padding: 0 16px; font: 600 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .project { padding: 4px 0; border-radius: 12px; }
+  .open, .notes { display: block; padding: 8px 16px; text-decoration: none; border-radius: 12px; }
+  .open:hover .name, .notes:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .name {
+    display: block;
+    font: 700 28px/1.15 "Anybody", "Arial Narrow", sans-serif;
+    font-stretch: 78%;
+    transition: font-stretch .25s cubic-bezier(.2, .8, .2, 1);
+  }
+  .about { display: block; margin-top: 4px; }
+  .notes { padding-top: 4px; font-weight: 600; font-size: 15px; }
+  .code { margin-top: auto; padding: 32px 16px 0; }
+
+  .stage { display: none; }
+
+  @media (min-width: 900px) {
+    body { display: grid; grid-template-columns: 344px 1fr; height: 100dvh; overflow: hidden; }
+    .panel { min-height: 0; overflow-y: auto; }
+    .project.on { background: var(--navy); color: var(--white); }
+    .project.on .name { font-stretch: 104%; }
+    .project.on :focus-visible { outline-color: var(--marigold); outline-offset: -3px; }
+
+    .stage { display: grid; grid-template-rows: auto 1fr; min-width: 0; background: var(--stage); }
+    .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+    .bar h2 { margin: 0 auto 0 0; font: 600 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+    .button {
+      min-height: 40px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px;
+      font: 600 15px/1.4 "Instrument Sans", system-ui, sans-serif;
+      background: none; color: var(--navy); text-decoration: none; cursor: pointer;
+    }
+    .button:hover { background: #cbd4e2; }
+    .button.main { background: var(--navy); color: var(--white); }
+    .button.main:hover { background: var(--navy-soft); }
+
+    .screen { position: relative; min-height: 0; margin: 0 16px 16px; border-radius: 12px; overflow: hidden; background: var(--white); }
+    .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--white); }
+    .opening { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--navy-soft); }
+  }
+  @media (prefers-reduced-motion: reduce) { .name { transition: none; } }
+</style>
+</head>
+<body>
+  <nav class="panel" aria-label="Projects">
+    <div class="intro">
+      <h1>Papa Foxy projects</h1>
+      <p>Try a demo or read the notes. Nothing to install.</p>
+    </div>
+    <h2>Demos</h2>
+    <ul class="list" id="demos"></ul>
+    <h2>Code and notes</h2>
+    <ul class="list" id="others"></ul>
+    <a class="code" id="profile">See the code on GitHub</a>
+  </nav>
+
+  <main class="stage">
+    <div class="bar">
+      <h2 id="title" aria-live="polite"></h2>
+      <a class="button" id="source" target="_blank" rel="noopener">View code</a>
+      <button class="button" id="copy" type="button">Copy link</button>
+      <a class="button main" id="full" target="_blank" rel="noopener">Open full screen</a>
+    </div>
+    <div class="screen" id="screen"></div>
+  </main>
+
+<script>
+  const { owner, projects } = "__PROJECTS__";
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, props, ...children) => {
+    const el = Object.assign(document.createElement(tag), props);
+    el.append(...children);
+    return el;
+  };
+  const wide = matchMedia('(min-width: 900px)');
+  const code = (p) => `https://github.com/${owner}/${p.repo}`;
+  const address = (path) => new URL(path, location.href.split('#')[0]).href;
+
+  // Everything that can open inside this page: demos under "id", notes under "id/notes".
+  const views = new Map();
+  let shown = null;
+
+  $('profile').href = `https://github.com/${owner}`;
+
+  function linkTo(link, key) {
+    link.dataset.view = key;
+    // Small screens follow the link, so what they open gets the whole display.
+    link.addEventListener('click', (e) => {
+      if (!wide.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      location.hash = key;
+    });
+  }
+
+  for (const p of projects) {
+    const open = make('a', { className: 'open' },
+      make('span', { className: 'name', textContent: p.name }),
+      make('span', { className: 'about', textContent: p.about }));
+    const item = make('li', { className: 'project' }, open);
+
+    if (p.demo) views.set(p.id, { p, title: p.name, href: address(p.id + '/') });
+    if (p.docs) views.set(p.id + '/notes', { p, title: p.name + ' notes', href: address(p.docs.first) });
+
+    if (p.demo) {
+      open.href = views.get(p.id).href;
+      linkTo(open, p.id);
+    } else if (!p.url && p.docs) {
+      open.href = views.get(p.id + '/notes').href;
+      linkTo(open, p.id + '/notes');
+    } else {
+      // Other websites, GitHub included, often refuse to run inside another page.
+      Object.assign(open, { href: p.url || code(p), target: '_blank', rel: 'noopener' });
+    }
+    if (p.docs) {
+      const n = p.docs.count;
+      const notes = make('a', {
+        className: 'notes', href: views.get(p.id + '/notes').href,
+        textContent: n === 1 ? 'Read the .md file' : `Read ${n} .md files`,
+      });
+      linkTo(notes, p.id + '/notes');
+      item.append(notes);
+    }
+    $(p.demo || p.url ? 'demos' : 'others').append(item);
+  }
+
+  function show() {
+    if (!wide.matches) return;
+    const key = views.has(location.hash.slice(1)) ? location.hash.slice(1) : views.keys().next().value;
+    if (shown?.key === key) return;
+    shown = { key, ...views.get(key) };
+
+    for (const item of document.querySelectorAll('.project')) item.classList.remove('on');
+    for (const link of document.querySelectorAll('[data-view]')) {
+      link.removeAttribute('aria-current');
+      if (link.dataset.view !== key) continue;
+      link.setAttribute('aria-current', 'true');
+      link.parentElement.classList.add('on');
+    }
+    $('title').textContent = shown.title;
+    $('source').href = code(shown.p);
+    $('full').href = shown.href;
+    $('copy').textContent = 'Copy link';
+
+    // A new frame each time keeps the Back button moving between projects.
+    const opening = make('p', { className: 'opening', textContent: `Opening ${shown.title}` });
+    const frame = make('iframe', { title: shown.title, src: shown.href, allow: 'camera; geolocation; fullscreen' });
+    frame.style.visibility = 'hidden';
+    frame.addEventListener('load', () => { frame.style.visibility = ''; opening.remove(); });
+    $('screen').replaceChildren(opening, frame);
+  }
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shown.href);
+      $('copy').textContent = 'Link copied';
+    } catch {
+      prompt('Copy this link:', shown.href);
+    }
+  });
+  addEventListener('hashchange', show);
+  wide.addEventListener('change', show);
+  show();
+</script>
+</body>
+</html>

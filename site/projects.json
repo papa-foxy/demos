@@ -1,0 +1,70 @@
+{
+  "owner": "papa-foxy",
+  "projects": [
+    {
+      "id": "homewise",
+      "name": "HomeWise",
+      "about": "Explore a Malaysian terrace house in 3D and see which renovations need approval.",
+      "repo": "HomeWise",
+      "demo": true
+    },
+    {
+      "id": "hrwms",
+      "name": "HRWMS",
+      "about": "Staff shifts, clock-ins and leave requests, with a separate view for supervisors.",
+      "repo": "hrwms-prototype",
+      "demo": true
+    },
+    {
+      "id": "land-suitability",
+      "name": "Land Suitability",
+      "about": "Maps and model results from predicting land suitability classes in Kuala Selangor.",
+      "repo": "kuala-selangor-land-suitability",
+      "demo": true
+    },
+    {
+      "id": "study-garden",
+      "name": "Study Garden",
+      "about": "Short lessons and self-tests for English and machine learning.",
+      "repo": "study-garden",
+      "demo": true
+    },
+    {
+      "id": "nuvia",
+      "name": "Nuvia",
+      "about": "Track meals from a photo and log your movement. Opens its own website.",
+      "repo": "Nuvia",
+      "url": "https://nuvia-ai-fitness.vercel.app/"
+    },
+    {
+      "id": "snackbot-cloud",
+      "name": "SnackBot Cloud",
+      "about": "Restaurant management system. The live version needs its database.",
+      "repo": "snackbot-cloud"
+    },
+    {
+      "id": "spacex",
+      "name": "SpaceX Falcon 9",
+      "about": "Data science capstone in Jupyter notebooks.",
+      "repo": "spacex-falcon9-capstone"
+    },
+    {
+      "id": "merchant-dashboard",
+      "name": "Merchant Success",
+      "about": "Merchant dashboard. The code is on GitHub; it needs an API token to run.",
+      "repo": "merchant-success-dashboard"
+    },
+    {
+      "id": "unihub",
+      "name": "UNIHUB",
+      "about": "Group project in PHP. It needs a PHP server to run.",
+      "repo": "UNIHUB"
+    },
+    {
+      "id": "snackbot",
+      "name": "SnackBot",
+      "about": "Food and drink point of sale system. The repo has no files yet.",
+      "repo": "snackbot"
+    }
+  ]
+}

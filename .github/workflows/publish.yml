@@ -1,0 +1,39 @@
+name: Publish demos
+
+# Runs when this repo changes, every night to pick up new repos and changes in the others,
+# and whenever you press "Run workflow" on the Actions tab.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 18 * * *' # 2am in Malaysia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
